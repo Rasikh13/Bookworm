@@ -1,0 +1,6 @@
+.vs/
+Bookworm.API/appsettings.json
+Bookworm.API/appsettings.Development.json
+*.log
+*.err
+**/bin/
