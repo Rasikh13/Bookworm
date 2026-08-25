@@ -1,0 +1,65 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: bookworm-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: "1212"
+      MYSQL_DATABASE: bookworm_dotnet
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p1212"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    restart: unless-stopped
+
+  bookworm-api:
+    build:
+      context: ./bookworm-dotnet
+      dockerfile: Bookworm.API/Dockerfile
+    container_name: bookworm-api
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8081
+      ConnectionStrings__DefaultConnection: "Server=mysql;Port=3306;Database=bookworm_dotnet;User=root;Password=1212;"
+      Bookworm__UploadDir: uploads
+      Bookworm__NotificationServiceUrl: http://bookworm-notification:8082
+      Bookworm__FrontendOrigin: http://localhost:8080
+    volumes:
+      - bookworm-uploads:/app/uploads
+    ports:
+      - "8081:8081"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: unless-stopped
+
+  bookworm-notification:
+    build:
+      context: ./bookworm-dotnet
+      dockerfile: Bookworm.NotificationService/Dockerfile
+    container_name: bookworm-notification
+    environment:
+      ASPNETCORE_URLS: http://+:8082
+    ports:
+      - "8082:8082"
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend-updated/frontend-updated
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: /api/v1
+    container_name: bookworm-frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - bookworm-api
+    restart: unless-stopped
+
+volumes:
+  mysql-data:
+  bookworm-uploads:

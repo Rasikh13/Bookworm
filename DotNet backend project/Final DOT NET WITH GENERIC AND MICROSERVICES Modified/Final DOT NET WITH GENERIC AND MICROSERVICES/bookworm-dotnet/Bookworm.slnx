@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Bookworm.API/Bookworm.API.csproj" />
+  <Project Path="Bookworm.API.Tests/Bookworm.API.Tests.csproj" />
+  <Project Path="Bookworm.NotificationService/Bookworm.NotificationService.csproj" />
+</Solution>
